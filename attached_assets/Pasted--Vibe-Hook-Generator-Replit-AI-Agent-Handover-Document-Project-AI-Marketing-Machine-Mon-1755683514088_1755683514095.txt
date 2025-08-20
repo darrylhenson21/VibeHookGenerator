@@ -1,0 +1,429 @@
+# Vibe Hook Generator - Replit AI Agent Handover Document
+
+**Project:** AI Marketing Machine - Month 2 Tool  
+**Handover Date:** August 20, 2025  
+**Developer:** Claude Sonnet 4  
+**Target:** Replit AI Agent  
+**Deployment:** Replit IDE Preview Mode (Free Tier Compatible)
+
+## Project Overview
+
+The Vibe Hook Generator is the second tool in a 6-month AI Marketing Machine coaching program targeting WarriorPlus info marketers. This tool generates psychologically-targeted marketing hooks with explanations, helping users understand why certain copy resonates with their audience.
+
+### Target Audience Characteristics
+- WarriorPlus info marketers (beginner to intermediate)
+- Want results without technical complexity
+- Need balance of utility and "sizzle"
+- Abandon tools at first technical issue
+- Prefer staying in free Replit environment
+
+## Core Functionality Requirements
+
+### Primary Features
+1. **Hook Generation**: Create 8-12 targeted hooks based on prospect analysis
+2. **Psychology Explanations**: Brief, digestible explanations of why each hook works
+3. **Platform Adaptation**: One-click reformatting for different platforms
+4. **Iterative Refinement**: Simple modification options without complexity
+5. **Seamless Input**: Accept Profit PathFinder output or manual prospect data
+
+### Input Methods
+- **Primary**: Paste output from Month 1 Profit PathFinder tool
+- **Fallback**: Manual input form for users without Month 1 output
+- **Alternative**: Provide ChatGPT prompt template for generating compatible input
+
+## Technical Architecture
+
+### Stack Requirements
+- **Frontend**: React with TypeScript
+- **Backend**: Express.js
+- **Database**: Replit DB (for API key storage)
+- **AI Provider**: OpenAI API (GPT-4 or GPT-3.5-turbo)
+- **Deployment**: Replit IDE Preview Mode
+
+### File Structure
+```
+project-root/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── InstallWizard.tsx
+│   │   │   ├── SettingsDrawer.tsx
+│   │   │   ├── HookGenerator.tsx
+│   │   │   ├── HookDisplay.tsx
+│   │   │   ├── PlatformAdapter.tsx
+│   │   │   └── RefinementControls.tsx
+│   │   ├── utils/
+│   │   │   └── api.ts
+│   │   └── App.tsx
+├── server/
+│   ├── routes/
+│   │   ├── keys.ts
+│   │   ├── validate-keys.ts
+│   │   └── generate-hooks.ts
+│   ├── db.ts
+│   └── index.ts
+└── package.json
+```
+
+## API Key Management System
+
+### Single-Key Architecture
+- **Required Key**: OpenAI API Key only
+- **Storage**: Replit DB with environment variable fallback
+- **Validation**: Real-time testing against OpenAI API
+
+### Install Wizard (Blocking Modal)
+```typescript
+interface InstallWizardProps {
+  onComplete: () => void;
+}
+
+// Blocks app access until valid OpenAI key is configured
+// Features:
+// - Direct link to OpenAI signup
+// - Real-time key format validation
+// - API connection testing
+// - Clear error messaging
+```
+
+### Key Management Features
+- **Status Indicator**: Green checkmark in header when key is valid
+- **Settings Access**: Gear icon for key replacement
+- **Error Handling**: Clear distinction between format errors, API rejections, and network issues
+- **Test Connection**: Manual validation button for troubleshooting
+
+## User Interface Flow
+
+### 1. Application Startup
+```
+User clicks Run in Replit
+↓
+App checks for valid OpenAI key
+↓
+If no key: Show Install Wizard (blocking)
+If valid key: Load main application
+```
+
+### 2. Install Wizard Flow
+```
+Install Wizard Modal
+├── Welcome message explaining requirements
+├── "Get OpenAI API Key" button (opens signup page)
+├── Key input field with format validation
+├── "Test Key" button with loading state
+├── Success confirmation
+└── "Continue to App" button (only enabled after validation)
+```
+
+### 3. Main Application Flow
+```
+Main Interface
+├── Header with status indicator and settings gear
+├── Input Section
+│   ├── "Paste Profit PathFinder Output" (primary)
+│   ├── "Or Use Manual Input" (fallback)
+│   └── "Generate Hooks" button
+├── Hook Display Section
+│   ├── Generated hooks (8-12 items)
+│   ├── Psychology explanations (bite-sized)
+│   └── Platform adaptation buttons
+└── Refinement Controls
+    ├── Simple sliders (urgency, curiosity, benefit-focus)
+    └── "Regenerate with Changes" button
+```
+
+### 4. Settings Management
+```
+Settings Drawer (slides from right)
+├── Current key status (green/red indicator)
+├── "Replace API Key" input field
+├── "Test Connection" button
+├── "Clear Key" option (with confirmation)
+└── Usage statistics (optional)
+```
+
+## Hook Generation Logic
+
+### Input Processing
+```typescript
+interface ProspectData {
+  targetAudience: string;
+  offerAngle: string;
+  magneticHooks?: string[];
+  painPoints?: string[];
+  benefits?: string[];
+}
+
+// Process either Profit PathFinder output or manual input
+// Extract key elements for hook generation
+```
+
+### Hook Generation Strategy
+- **Quantity**: Generate 8-12 hooks per request
+- **Variety**: Mix different psychological triggers
+- **Psychology Types**: Curiosity gaps, loss aversion, social proof, urgency, benefit-driven
+- **Explanations**: 1-2 sentence explanations of psychological mechanism
+
+### Platform Adaptation
+```typescript
+interface PlatformHook {
+  platform: 'LinkedIn' | 'Facebook' | 'Email' | 'TikTok' | 'Instagram';
+  hook: string;
+  characterLimit: number;
+  platformNotes: string;
+}
+
+// One-click adaptation for:
+// - LinkedIn (professional tone, 3000 chars)
+// - Facebook (casual, engaging, 500 chars recommended)
+// - Email Subject Lines (50 chars, high open rates)
+// - TikTok (trendy, 100 chars, hashtag-friendly)
+// - Instagram (visual-friendly, 125 chars, emoji usage)
+```
+
+## Error Handling Strategy
+
+### User Experience Priorities
+1. **Never Silent Failures**: Always show what went wrong
+2. **Clear Recovery Path**: Direct users to solution
+3. **Prevent Abandonment**: Hand-hold through technical issues
+
+### Error Categories
+```typescript
+enum ErrorType {
+  INVALID_KEY_FORMAT = "Key should start with 'sk-' and be 51 characters",
+  API_KEY_REJECTED = "OpenAI rejected this key. Please check and try again",
+  NETWORK_ERROR = "Connection issue. Please check internet and retry",
+  GENERATION_FAILED = "Hook generation failed. Please try different input",
+  RATE_LIMIT = "API limit reached. Please wait a moment and try again"
+}
+```
+
+### Error UI Components
+- **Toast Notifications**: For temporary errors with auto-dismiss
+- **Inline Errors**: For form validation and input issues
+- **Modal Errors**: For critical failures requiring user action
+- **Settings Alert**: Red indicator when key validation fails
+
+## Database Schema
+
+### Replit DB Structure
+```typescript
+// Key storage (single key system)
+interface StoredKeys {
+  OPENAI_API_KEY: string;
+  key_created_at: string;
+  last_validated: string;
+}
+
+// Optional: Usage tracking
+interface UsageStats {
+  total_generations: number;
+  last_generation: string;
+  hooks_created_today: number;
+}
+```
+
+### Database Operations
+```typescript
+// From previous multi-key system, adapted for single key
+class KeyManager {
+  async saveKey(key: string): Promise<boolean>
+  async loadKey(): Promise<string | null>
+  async validateKey(key: string): Promise<boolean>
+  async deleteKey(): Promise<boolean>
+  async getKeyStatus(): Promise<boolean>
+}
+```
+
+## OpenAI Integration
+
+### API Configuration
+```typescript
+interface OpenAIConfig {
+  model: 'gpt-4' | 'gpt-3.5-turbo';
+  temperature: 0.7;
+  max_tokens: 2000;
+  presence_penalty: 0.1;
+  frequency_penalty: 0.1;
+}
+```
+
+### Prompt Engineering Strategy
+```typescript
+const HOOK_GENERATION_PROMPT = `
+You are an expert copywriter specializing in psychological marketing hooks.
+
+Target Audience: {targetAudience}
+Offer/Service: {offerAngle}
+Context: {additionalContext}
+
+Generate 10 compelling marketing hooks that will resonate with this specific audience.
+
+For each hook, provide:
+1. The hook itself (under 100 characters)
+2. Brief psychology explanation (1-2 sentences)
+3. Primary trigger type (curiosity, urgency, social proof, etc.)
+
+Format as JSON array with structure:
+{
+  "hook": "string",
+  "psychology": "string", 
+  "trigger_type": "string"
+}
+`;
+```
+
+### Rate Limiting & Cost Control
+- **Request Throttling**: Maximum 1 request per 3 seconds per user
+- **Token Optimization**: Efficient prompts to minimize costs
+- **Error Recovery**: Exponential backoff for rate limit errors
+- **Cost Monitoring**: Track token usage for program economics
+
+## Replit Deployment Considerations
+
+### Free Tier Compatibility
+- **Always-On**: Not required (users run when needed)
+- **Resource Limits**: Optimize for minimal RAM usage
+- **Database**: Use Replit DB (included in free tier)
+- **Environment**: Preview mode in IDE (no custom domain needed)
+
+### Student Usage Pattern
+```
+Student workflow:
+1. Opens Replit project
+2. Clicks Run button
+3. Uses app in preview pane
+4. Closes when done (no persistence needed)
+5. Reopens for next session
+```
+
+### Performance Optimizations
+- **Lazy Loading**: Load components only when needed
+- **Local Storage**: Cache non-sensitive data in browser
+- **Debounced Inputs**: Prevent excessive API calls during typing
+- **Background Validation**: Test key validity without blocking UI
+
+## Testing Strategy
+
+### Manual Testing Checklist
+```
+□ Install wizard blocks access without valid key
+□ Key validation works with real OpenAI API
+□ Hook generation produces 8-12 quality hooks
+□ Psychology explanations are clear and brief
+□ Platform adaptation reformats correctly
+□ Refinement controls modify output appropriately
+□ Settings drawer allows key replacement
+□ Error messages are clear and actionable
+□ App works in Replit preview mode
+□ Page refresh preserves key storage
+```
+
+### Error Scenario Testing
+```
+□ Invalid key format entered
+□ Valid format but rejected by OpenAI
+□ Network connection failure
+□ API rate limit exceeded
+□ Malformed input data
+□ Empty input submission
+□ Browser refresh during generation
+□ Key deletion and re-entry
+```
+
+## Security & Privacy
+
+### API Key Protection
+- **Never Log Keys**: Only log boolean status
+- **Environment Isolation**: Keys stored securely in Replit DB
+- **No Client Exposure**: Keys never sent to frontend
+- **Validation Only**: Frontend only receives success/failure status
+
+### Data Handling
+- **No Persistent User Data**: Don't store generated hooks
+- **Session-Based**: Each session is independent
+- **Input Privacy**: Don't log user input content
+- **Minimal Tracking**: Only track usage for debugging
+
+## Success Metrics
+
+### User Experience Goals
+- **Zero Setup Friction**: Valid key = immediate functionality
+- **High Completion Rate**: Users successfully generate hooks
+- **Low Abandonment**: Minimal technical support needed
+- **Repeat Usage**: Users return for multiple sessions
+
+### Technical Performance
+- **Response Time**: Hook generation under 10 seconds
+- **Error Rate**: Less than 5% API failures
+- **Uptime**: 99% availability during business hours
+- **Resource Usage**: Stays within Replit free tier limits
+
+## Common Issues & Solutions
+
+### Issue: "App doesn't work"
+**Diagnosis**: Usually invalid or missing API key
+**Solution**: Install wizard forces proper key setup
+
+### Issue: "No hooks generated"
+**Diagnosis**: Rate limiting or malformed input
+**Solution**: Clear error messages with retry instructions
+
+### Issue: "Hooks are generic"
+**Diagnosis**: Insufficient input data
+**Solution**: Prompt templates and input validation
+
+### Issue: "Can't save settings"
+**Diagnosis**: Replit DB connection issues
+**Solution**: Fallback to environment variables with user notification
+
+## Future Enhancement Opportunities
+
+### Phase 2 Features (if successful)
+- **Hook History**: Save favorite hooks locally
+- **Bulk Generation**: Process multiple prospects at once
+- **A/B Testing**: Generate variations for split testing
+- **Integration**: Direct export to social media schedulers
+- **Analytics**: Track hook performance across platforms
+
+### Technical Improvements
+- **Offline Mode**: Cache common responses
+- **Advanced Refinement**: More granular control options
+- **Template Library**: Pre-built hook frameworks
+- **Collaboration**: Share hooks with team members
+
+## Implementation Timeline
+
+### Phase 1: Core MVP (Week 1-2)
+- Install wizard and key management
+- Basic hook generation
+- Simple UI with essential features
+
+### Phase 2: Enhancement (Week 3)
+- Platform adaptation
+- Refinement controls
+- Error handling improvements
+
+### Phase 3: Polish (Week 4)
+- UI/UX refinements
+- Performance optimization
+- Comprehensive testing
+
+## Handover Questions for Implementation
+
+1. **API Model Preference**: GPT-4 for quality vs GPT-3.5-turbo for cost?
+2. **UI Framework**: React with shadcn/ui components (consistent with other tools)?
+3. **Refinement Complexity**: Simple sliders vs more advanced controls?
+4. **Platform Priority**: Which platforms should adaptation prioritize?
+5. **Error Logging**: What level of error tracking is needed for support?
+
+## Critical Success Factors
+
+1. **Bulletproof Install**: Wizard must be foolproof for non-technical users
+2. **Clear Value**: Psychology explanations must feel educational, not overwhelming
+3. **Platform Relevance**: Adapted hooks must feel native to each platform
+4. **Error Recovery**: Every failure state needs clear recovery path
+5. **Free Tier Compliance**: Must work seamlessly in Replit's free environment
+
+This system has been designed specifically for the WarriorPlus audience's tolerance for technical complexity while maintaining genuine utility for their marketing needs.
